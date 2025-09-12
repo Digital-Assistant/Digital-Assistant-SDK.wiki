@@ -49,23 +49,19 @@ In our case study, the primary goal was to modernize the Digital Assistant SDK. 
 
 With a clear architectural vision, the next step is to break down the high-level plan into a series of granular, actionable tasks suitable for a coding agent. An LLM is exceptionally effective at this decomposition.
 
-The process involves translating the architectural blueprint into a detailed project backlog. For our SDK refactoring, this resulted in a comprehensive **[Project Management Breakdown](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/Project-Management-Breakdown:-Digital-Assistant-SDK-Refactoring)**, which includes:
-*   **Epics:** High-level components of the project (e.g., "Decouple Core Services," "Implement New API Gateway").
-*   **User Stories:** Specific features or functionalities within each epic.
-*   **Agent-Ready Tasks:** The most critical output. These are small, atomic, and unambiguous instructions designed to be executed by a coding agent (e.g., "Create a new class `UserService` with methods `GetUser(id)` and `UpdateUser(user)` in the `Services` project").
-
-This detailed breakdown serves as the official **[Migration Plan](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/Migration-Plan:-Digital-Assistant-SDK-Decoupling)**, providing a step-by-step roadmap for the entire engineering effort.
+The process involves translating the architectural blueprint into a detailed project backlog. For our SDK refactoring, this resulted in a comprehensive **[Project Management Breakdown](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/Project-Management-Breakdown:-Digital-Assistant-SDK-Refactoring)**, which includes Epics, User Stories, and most importantly, "Agent-Ready" Tasks. This detailed breakdown serves as the official **[Migration Plan](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/Migration-Plan:-Digital-Assistant-SDK-Decoupling)**, providing a step-by-step roadmap for the entire engineering effort.
 
 #### **Chapter 5: Phase 3 - Executing and Supervising Agent-Driven Development**
 
-This is the execution phase where coding agents (such as Gemini-CLI, Sourcegraph AMP, or others) are deployed to work on the tasks generated in the previous phase.
+This is the execution phase where developers deploy coding agents to work on the tasks generated previously. The primary interface for this work is often a command-line tool.
 
-*   **The Developer as Supervisor:** The developer's workflow shifts to a supervisory loop:
-    1.  **Assign Task:** Feed one of the "agent-ready" tasks to the coding agent.
-    2.  **Provide Context:** Ensure the agent has access to the "constitution" files (`agents.md`, `conventions.md`, `contributions.md`) and relevant parts of the codebase.
+*   **The Developer's Toolkit: LLM Command-Line Tools**: A variety of command-line tools (CLIs) now exist to bring the power of LLMs directly into the developer's terminal. These tools are essential for the ADLC, as they allow for tight integration with local codebases and existing development workflows. Choosing the right tool is critical, as each has its own strengths in areas like context management, code generation, and interactivity. For a detailed, hands-on comparison of popular options, refer to our guide: **[A Developer's Guide to LLM Command-Line Tools: A Comparative Analysis](https://github.com/Digital-Assistant/Digital_Assistant_Client/wiki/A-Developer's-Guide-to-LLM-Command%E2%80%90Line-Tools:-A-Comparative-Analysis-with-Code-Examples)**.
+
+*   **The Developer as Supervisor**: The developer's workflow shifts to a supervisory loop:
+    1.  **Assign Task:** Feed one of the "agent-ready" tasks to the chosen CLI tool.
+    2.  **Provide Context:** Ensure the agent has access to the "constitution" files and relevant parts of the codebase.
     3.  **Review Output:** Critically evaluate the agent-generated code for correctness, performance, and adherence to conventions.
     4.  **Provide Feedback:** Instruct the agent to make corrections or refinements. This iterative process continues until the task is completed to standard.
-*   **Human-in-the-Loop:** The importance of human oversight cannot be overstated. The developer is responsible for final integration, resolving complex interdependencies, and ensuring the agent's output aligns with the project's strategic goals.
 
 ---
 
@@ -73,15 +69,15 @@ This is the execution phase where coding agents (such as Gemini-CLI, Sourcegraph
 
 #### **Chapter 6: A Framework for Evaluating and Selecting Coding Agents**
 
-Not all agents are created equal. It is vital to establish a framework for evaluating which tools are best suited for your team and projects.
+Not all agents or their CLI interfaces are created equal. It is vital to establish a framework for evaluating which tools are best suited for your team and projects.
 
-*   **Evaluation Criteria:** Assess agents based on:
+*   **Defining Evaluation Criteria**: Assess tools based on:
     *   **Code Quality:** Does it produce clean, efficient, and idiomatic code?
     *   **Autonomy:** Can it solve problems with minimal guidance?
     *   **Contextual Understanding:** How well does it utilize the provided files and codebase context?
-    *   **Tool Integration:** Does it fit within your existing IDE, CI/CD pipeline, and version control system?
+    *   **Usability:** How intuitive and powerful is the command-line interface?
 
-*   **Pilot Projects:** Run a "bake-off" by assigning the same set of tasks from your project breakdown to different agents and compare the results based on the criteria above.
+*   **Conducting a Pilot Project**: A practical approach is to conduct a comparative analysis based on a set of standardized tasks. We have published a detailed example of such an analysis, which can serve as a template for your own evaluations: **[A Developer's Guide to LLM Command-Line Tools: A Comparative Analysis](https://github.com/Digital-Assistant/Digital_Assistant_Client/wiki/A-Developer's-Guide-to-LLM-Command%E2%80%90Line-Tools:-A-Comparative-Analysis-with-Code-Examples)**. This guide demonstrates how to compare different tools on a real-world task, providing a blueprint for making an informed decision.
 
 #### **Chapter 7: Enterprise Governance and Best Practices**
 
@@ -94,4 +90,4 @@ Integrating agents into an enterprise environment requires careful consideration
 
 The Agent-Driven Development Lifecycle represents a structured, scalable, and powerful way to integrate AI into the fabric of software engineering. By starting with AI-augmented planning, creating a clear "constitution" for agents, and decomposing work into actionable tasks, enterprise teams can unlock unprecedented levels of productivity and innovation.
 
-This framework is not a rigid set of rules but a flexible guide. We encourage you to adapt it to your organization's unique needs and projects. To see these principles in full action, you can review the comprehensive documentation of our Digital Assistant SDK decoupling project here: **[The Agent-Driven Development Lifecycle (ADLC) - A Framework for Enterprise Teams](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/The-Agent%E2%80%90Driven-Development-Lifecycle-(ADLC)-%E2%80%90-A-Framework-for-Enterprise-Teams)**.
+This framework is not a rigid set of rules but a flexible guide. We encourage you to adapt it to your organization's unique needs. To see these principles in full action, you can review the comprehensive documentation of our Digital Assistant SDK decoupling project here: **[The Agent-Driven Development Lifecycle (ADLC) - A Framework for Enterprise Teams](https://github.com/Digital-Assistant/Digital-Assistant-SDK/wiki/The-Agent%E2%80%90Driven-Development-Lifecycle-(ADLC)-%E2%80%90-A-Framework-for-Enterprise-Teams)**.
