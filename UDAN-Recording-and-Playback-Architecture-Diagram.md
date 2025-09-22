@@ -1,5 +1,3 @@
-# UDAN Recording and Playback Architecture Diagram
-
 This diagram shows the complete architecture for the recording and playback functionality in the UDAN system, including all dependencies and data flows.
 
 ```mermaid
