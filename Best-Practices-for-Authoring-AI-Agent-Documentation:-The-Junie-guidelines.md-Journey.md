@@ -1,8 +1,3 @@
-
-[guidelines.md](https://github.com/user-attachments/files/22610724/guidelines.md)
-[guidelines-updated.md](https://github.com/user-attachments/files/22610726/guidelines-updated.md)
-[guidelines-old.md](https://github.com/user-attachments/files/22610727/guidelines-old.md)
-[agents.md](https://github.com/user-attachments/files/22610728/agents.md)
 ### Executive Summary
 
 The primary goal was to create a `guidelines.md` file that effectively instructs the Junie agent on its development tasks within the Digital Assistant project. The process involved several iterations, starting from a simple agent description and evolving into a comprehensive, self-contained guide. The final version's success can be attributed to its detailed project context, clear architectural summaries, explicit action workflows, and the resolution of internal reference issues by summarizing rather than deeply nesting external information.
