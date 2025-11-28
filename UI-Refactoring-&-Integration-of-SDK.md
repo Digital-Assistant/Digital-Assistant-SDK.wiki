@@ -6,17 +6,17 @@
 **Labels:** epic, migration, core
 
 ## Objective
-Migrate all UI state management, form updates, and login mechanisms (Keycloak) to the `@digital-assistant/core` package. This aims to centralize logic, improve reusability across different platforms (web, extension), and enforce a clean separation of concerns.
+Migrate all UI state management, form updates, and login mechanisms (Keycloak) to the `@digital-assistant/core` package. The core package already contains the Redux store setup and key slices (user, editing, validation). The goal is to switch the client application to consume these core resources, migrate any remaining authentication logic, and remove redundant local code.
 
 ## Scope
 - **Authentication**: Move Keycloak integration, session management, and auth services to `core`.
-- **State Management**: Move Redux store configuration, slices, and selectors to `core`.
+- **State Management**: Switch client to use the existing Redux store in `core`. Verify and migrate any missing slices.
 - **Form Handling**: Migrate form state logic, validation, and submission handlers to `core` (e.g., via custom hooks).
 
 ## Success Criteria
 - All auth logic resides in `core`.
-- Redux store is initialized and managed in `core`.
-- Client application consumes state and auth from `core`.
+- Client application uses the Redux store from `@digital-assistant/core`.
+- Local `src/redux` directory is removed.
 - No regression in login flow or form functionality.
 - Security best practices (token handling) are maintained or improved.
 
@@ -161,7 +161,7 @@ Update the frontend client to use the new `AuthManager` from `core` instead of l
 **Labels:** story, state, core
 
 ### User Story
-As a developer, I want the global state management (Redux) to be defined in the core package to ensure consistent state structure and logic.
+As a developer, I want to switch the client application to use the existing Redux store in the core package to eliminate code duplication and ensure consistency.
 
 ### Acceptance Criteria
 
@@ -180,82 +180,38 @@ Scenario: Updating step details updates the global state
 ```
 
 ### Technical Tasks
-- Move Redux setup to core.
-- Move slices to core.
+- Verify core slices.
 - Connect client to core store.
+- Remove local Redux files.
 
-#### [Task] Move Redux Setup to Core
+#### [Task] Verify and Consolidate Core Store
 **Parent:** [Story] Migrate State Management to Core
 **Labels:** task, dev
 
 **Description**
-Move `src/redux/index.ts` and store configuration to `packages/core/src/state`.
+Verify that `packages/core/src/store` contains all necessary slices (`user`, `editing`, `validation`, etc.) and matches the functionality of the local `src/redux`.
 
 **Subtasks**
-- [ ] Install `@reduxjs/toolkit` and `react-redux` in `packages/core`.
+- [ ] Compare `src/redux/editingStep.ts` with `packages/core/src/store/slices/editingSlice.ts`.
   ```gherkin
-  Scenario: Dependencies
-    Given package.json
-    When redux packages are installed
-    Then they should be listed in dependencies
+  Scenario: Editing Slice Verification
+    Given both editing slice files
+    When compared
+    Then they should be functionally equivalent
   ```
-- [ ] Create `packages/core/src/state/store.ts`.
+- [ ] Compare `src/redux/validation.ts` with `packages/core/src/store/slices/validationSlice.ts`.
   ```gherkin
-  Scenario: Store file
-    Given the state directory
-    When store.ts is created
-    Then it should export configureStore
+  Scenario: Validation Slice Verification
+    Given both validation slice files
+    When compared
+    Then they should be functionally equivalent
   ```
-- [ ] Define `RootState` and `AppDispatch` in `core`.
+- [ ] Ensure `userSlice` in core covers all user state requirements.
   ```gherkin
-  Scenario: Typing
-    Given the store configuration
-    When types are defined
-    Then they should correctly infer state structure
-  ```
-- [ ] Export `store`, `useAppDispatch`, `useAppSelector` from `core`.
-  ```gherkin
-  Scenario: Exports
-    Given the store setup
-    When hooks are exported
-    Then they should be typed and usable by consumers
-  ```
-
-#### [Task] Move EditingStep Slice to Core
-**Parent:** [Story] Migrate State Management to Core
-**Labels:** task, dev
-
-**Description**
-Move `src/redux/editingStep.ts` and other slices to `packages/core/src/state/slices`.
-
-**Subtasks**
-- [ ] Move slice files.
-  ```gherkin
-  Scenario: File move
-    Given existing slices
-    When moved to core
-    Then file structure should be correct
-  ```
-- [ ] Update imports in slices.
-  ```gherkin
-  Scenario: Import fix
-    Given moved slices
-    When imports are updated
-    Then no relative path errors should exist
-  ```
-- [ ] Register slices in the `core` store configuration.
-  ```gherkin
-  Scenario: Registration
-    Given store.ts
-    When slices are added to reducer object
-    Then state should include slice keys
-  ```
-- [ ] Add unit tests for reducers in `core`.
-  ```gherkin
-  Scenario: Testing
-    Given reducer tests
-    When executed
-    Then logic should be verified
+  Scenario: User Slice Verification
+    Given the core userSlice
+    When checked against client requirements
+    Then it should support all auth and session data needs
   ```
 
 #### [Task] Update Client to use Core Store
@@ -263,7 +219,7 @@ Move `src/redux/editingStep.ts` and other slices to `packages/core/src/state/sli
 **Labels:** task, dev
 
 **Description**
-Update `src/index.tsx` (or `App.tsx`) to provide the store from `core`.
+Update `src/index.tsx` (or `App.tsx`) to provide the store from `core` and update all selectors/dispatchers.
 
 **Subtasks**
 - [ ] Import `store` from `@digital-assistant/core`.
@@ -280,12 +236,35 @@ Update `src/index.tsx` (or `App.tsx`) to provide the store from `core`.
     When wrapped with Provider
     Then context should be available
   ```
-- [ ] Update components to use hooks from `@digital-assistant/core` (or re-export them).
+- [ ] Update components to use hooks (`useAppDispatch`, `useAppSelector`) from `@digital-assistant/core`.
   ```gherkin
   Scenario: Component updates
     Given components using useSelector
     When updated to core hooks
     Then they should receive state updates
+  ```
+
+#### [Task] Remove Local Redux Files
+**Parent:** [Story] Migrate State Management to Core
+**Labels:** task, dev
+
+**Description**
+Remove the redundant `src/redux` directory after confirming the client is successfully using the core store.
+
+**Subtasks**
+- [ ] Delete `src/redux` directory.
+  ```gherkin
+  Scenario: Cleanup
+    Given the client application is using core store
+    When src/redux is deleted
+    Then the application should still build and run
+  ```
+- [ ] Verify no local imports remain.
+  ```gherkin
+  Scenario: Import Verification
+    Given the codebase
+    When searched for src/redux imports
+    Then zero results should be found
   ```
 
 ---
