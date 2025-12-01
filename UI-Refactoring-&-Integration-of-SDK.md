@@ -12,6 +12,7 @@ Migrate all UI state management, form updates, and login mechanisms (Keycloak) t
 - **Authentication**: Move Keycloak integration, session management, and auth services to `core`.
 - **State Management**: Switch client to use the existing Redux store in `core`. Verify and migrate any missing slices.
 - **Form Handling**: Migrate form state logic, validation, and submission handlers to `core` (e.g., via custom hooks).
+- **Configuration**: Migrate feature flags and custom configuration to `core` to centralize feature toggling.
 
 ## Success Criteria
 - All auth logic resides in `core`.
@@ -363,3 +364,86 @@ Update `EditableStepForm.tsx` to use the new `useStepForm` hook.
     When user interacts
     Then behavior should match original implementation
   ```
+
+---
+
+## [Story] Migrate Feature Flags to Core
+**Parent:** [Epic] UI State & Auth Migration to Core
+**Labels:** story, config, core
+
+### User Story
+As a developer, I want to centralize feature flags and configuration in the core package so that UI features (like profanity checks, element name editing) can be toggled consistently across different implementations.
+
+### Acceptance Criteria
+
+```gherkin
+Scenario: Feature flags control UI rendering
+  Given the application is configured with specific flags from core
+  When the application renders
+  Then UI sections (e.g., profanity check, edit name) should be visible or hidden based on the core configuration
+```
+
+### Technical Tasks
+- Move `CustomConfig` to core.
+- Update client to use core config.
+
+#### [Task] Move CustomConfig to Core
+**Parent:** [Story] Migrate Feature Flags to Core
+**Labels:** task, dev
+
+**Description**
+Move `src/config/CustomConfig.ts` to `packages/core/src/config/CustomConfig.ts` and export it.
+
+**Subtasks**
+- [ ] Create `packages/core/src/config` directory.
+  ```gherkin
+  Scenario: Directory creation
+    Given the core package
+    When config directory is created
+    Then it should be ready for files
+  ```
+- [ ] Move `CustomConfig.ts` to core and ensure types are exported.
+  ```gherkin
+  Scenario: File move
+    Given CustomConfig.ts
+    When moved to core
+    Then it should export CustomConfig and CustomConfigPropTypes
+  ```
+- [ ] Export from `packages/core/index.ts`.
+  ```gherkin
+  Scenario: Public API
+    Given core index
+    When config is exported
+    Then consumers can import it
+  ```
+
+#### [Task] Update Client to use Core Config
+**Parent:** [Story] Migrate Feature Flags to Core
+**Labels:** task, dev
+
+**Description**
+Update `App.tsx` and other files to import `CustomConfig` from `@digital-assistant/core`.
+
+**Subtasks**
+- [ ] Update imports in `App.tsx`.
+  ```gherkin
+  Scenario: Import update
+    Given App.tsx
+    When imports are changed to @digital-assistant/core
+    Then the application should compile
+  ```
+- [ ] Verify global assignment `window.UDAGlobalConfig`.
+  ```gherkin
+  Scenario: Global config
+    Given the application start
+    When initialized
+    Then window.UDAGlobalConfig should be populated from core config
+  ```
+- [ ] Remove local `src/config/CustomConfig.ts`.
+  ```gherkin
+  Scenario: Cleanup
+    Given client using core config
+    When local file is deleted
+    Then build should succeed
+  ```
+
