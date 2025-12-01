@@ -13,6 +13,7 @@ Migrate all UI state management, form updates, and login mechanisms (Keycloak) t
 - **State Management**: Switch client to use the existing Redux store in `core`. Verify and migrate any missing slices.
 - **Form Handling**: Migrate form state logic, validation, and submission handlers to `core` (e.g., via custom hooks).
 - **Configuration**: Migrate feature flags and custom configuration to `core` to centralize feature toggling.
+- **Notifications**: Migrate notification logic to `core` to allow SDK-triggered notifications independent of the client UI framework.
 
 ## Success Criteria
 - All auth logic resides in `core`.
@@ -44,6 +45,19 @@ Scenario: Session persistence across reloads
   When the user refreshes the page
   Then the AuthManager should retrieve the existing session
   And the user should remain authenticated without re-login
+
+Scenario: Token validation on API requests
+  Given the user is authenticated
+  When the application makes an API request
+  Then the AuthManager should validate the token expiration
+  And if expired, it should attempt to refresh the token before the request
+
+Scenario: User logout clears session securely
+  Given the user is logged in
+  When the user clicks logout
+  Then the AuthManager should clear the session from local storage
+  And redirect the user to the Keycloak logout endpoint
+  And the user should be redirected back to the public landing page
 ```
 
 ### Technical Tasks
@@ -116,6 +130,18 @@ Refactor `AuthService.ts` into a class or module in `core` that manages the auth
     Given Keycloak instance
     When onAuthSuccess triggers
     Then AuthManager should update internal state
+  ```
+- [ ] Implement `validateToken` and `handleLogout`.
+  ```gherkin
+  Scenario: Security checks
+    Given AuthManager
+    When validateToken is called
+    Then it should return false if token is expired
+    
+  Scenario: Logout handling
+    Given AuthManager
+    When logout is called
+    Then it should clear all storage and redirect
   ```
 - [ ] Add unit tests for `AuthManager`.
   ```gherkin
@@ -446,4 +472,79 @@ Update `App.tsx` and other files to import `CustomConfig` from `@digital-assista
     When local file is deleted
     Then build should succeed
   ```
+
+---
+
+## [Story] Migrate Notification System to Core
+**Parent:** [Epic] UI State & Auth Migration to Core
+**Labels:** story, notification, core
+
+### User Story
+As a developer, I want the notification system to be part of the core SDK so that notifications can be triggered independently of the client's UI framework (e.g., Ant Design) and state.
+
+### Acceptance Criteria
+
+```gherkin
+Scenario: SDK triggers notification without UI dependency
+  Given the SDK is initialized
+  When the SDK calls addNotification
+  Then a notification should appear on the screen (e.g., via SweetAlert2)
+  And it should not rely on the React component tree or Ant Design context
+
+Scenario: Notification styling in Shadow DOM
+  Given the application is running in a Shadow DOM environment
+  When a notification is triggered
+  Then it should be correctly styled and appended within the Shadow DOM container
+```
+
+### Technical Tasks
+- Verify core notification logic.
+- Switch client to core notifications.
+
+#### [Task] Verify Core Notification Utility
+**Parent:** [Story] Migrate Notification System to Core
+**Labels:** task, dev
+
+**Description**
+Ensure `packages/core/src/util/notification/addNotification.ts` is robust and handles Shadow DOM injection correctly.
+
+**Subtasks**
+- [ ] Verify `sweetalert2` integration.
+  ```gherkin
+  Scenario: Library check
+    Given package.json
+    When checked
+    Then sweetalert2 should be a dependency
+  ```
+- [ ] Test Shadow DOM injection logic.
+  ```gherkin
+  Scenario: Shadow DOM support
+    Given a Shadow DOM root
+    When addNotification is called
+    Then the alert container should be appended to the shadow root
+  ```
+
+#### [Task] Update Client to use Core Notifications
+**Parent:** [Story] Migrate Notification System to Core
+**Labels:** task, dev
+
+**Description**
+Replace usage of `src/util/addNotification.ts` (Ant Design) with `@digital-assistant/core`'s `addNotification`.
+
+**Subtasks**
+- [ ] Update imports in all files.
+  ```gherkin
+  Scenario: Refactoring
+    Given files using local addNotification
+    When updated to import from @digital-assistant/core
+    Then functionality should remain consistent
+  ```
+- [ ] Remove `src/util/addNotification.ts`.
+  ```gherkin
+  Scenario: Cleanup
+    Given migration complete
+    When local file is deleted
+    Then build should pass
+  ```
+
 
