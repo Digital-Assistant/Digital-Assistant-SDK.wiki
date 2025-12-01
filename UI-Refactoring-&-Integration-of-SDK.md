@@ -22,6 +22,20 @@ Migrate all UI state management, form updates, and login mechanisms (Keycloak) t
 - No regression in login flow or form functionality.
 - Security best practices (token handling) are maintained or improved.
 
+### Epic Acceptance Criteria
+```gherkin
+Feature: UI State and Auth Migration
+  As a product owner
+  I want the UI to rely on the core package for state and auth
+  So that the application is modular and maintainable
+
+  Scenario: Full Migration Success
+    Given the application is fully migrated
+    When a user performs a full workflow (login -> edit step -> save -> logout)
+    Then all logic should be executed via the @digital-assistant/core package
+    And no legacy code from src/redux or AuthService should be invoked
+```
+
 ---
 
 ## [Story] Migrate Authentication to Core
@@ -72,6 +86,14 @@ Scenario: User logout clears session securely
 **Description**
 Move `src/util/KeycloakStore.ts`, `src/util/UDAGetSessionKey.ts`, `src/util/UDABindAuthenticatedAccount.ts`, and related auth utilities to `packages/core/src/auth`.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Auth utilities are available in core
+  Given the core package is built
+  When I import auth utilities from @digital-assistant/core
+  Then they should function correctly without dependencies on the client src folder
+```
+
 **Subtasks**
 - [ ] Create `packages/core/src/auth` directory.
   ```gherkin
@@ -108,6 +130,15 @@ Move `src/util/KeycloakStore.ts`, `src/util/UDAGetSessionKey.ts`, `src/util/UDAB
 
 **Description**
 Refactor `AuthService.ts` into a class or module in `core` that manages the auth lifecycle.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: AuthManager handles lifecycle
+  Given an instance of AuthManager
+  When I call login, checkSession, or logout
+  Then the appropriate Keycloak methods should be invoked
+  And the internal state should be updated accordingly
+```
 
 **Subtasks**
 - [ ] Create `AuthManager` class in `core`.
@@ -157,6 +188,15 @@ Refactor `AuthService.ts` into a class or module in `core` that manages the auth
 
 **Description**
 Update the frontend client to use the new `AuthManager` from `core` instead of local `AuthService`.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Client uses Core AuthManager
+  Given the client application
+  When the user attempts to log in
+  Then the request should be routed through the Core AuthManager
+  And the legacy AuthService should not be used
+```
 
 **Subtasks**
 - [ ] Remove local `AuthService.ts`.
@@ -218,6 +258,15 @@ Scenario: Updating step details updates the global state
 **Description**
 Verify that `packages/core/src/store` contains all necessary slices (`user`, `editing`, `validation`, etc.) and matches the functionality of the local `src/redux`.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Core store parity
+  Given the existing local Redux slices
+  And the core Redux slices
+  When compared feature by feature
+  Then the core slices should support all actions and state properties required by the client
+```
+
 **Subtasks**
 - [ ] Compare `src/redux/editingStep.ts` with `packages/core/src/store/slices/editingSlice.ts`.
   ```gherkin
@@ -248,6 +297,15 @@ Verify that `packages/core/src/store` contains all necessary slices (`user`, `ed
 **Description**
 Update `src/index.tsx` (or `App.tsx`) to provide the store from `core` and update all selectors/dispatchers.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Client connected to Core Store
+  Given the client application
+  When the Redux provider is initialized
+  Then it should use the store instance from @digital-assistant/core
+  And all UI components should receive state updates from this store
+```
+
 **Subtasks**
 - [ ] Import `store` from `@digital-assistant/core`.
   ```gherkin
@@ -277,6 +335,15 @@ Update `src/index.tsx` (or `App.tsx`) to provide the store from `core` and updat
 
 **Description**
 Remove the redundant `src/redux` directory after confirming the client is successfully using the core store.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Clean removal of local Redux
+  Given the migration is complete
+  When the src/redux directory is deleted
+  Then the application should build and run without errors
+  And no "module not found" errors should occur
+```
 
 **Subtasks**
 - [ ] Delete `src/redux` directory.
@@ -331,6 +398,15 @@ Scenario: Saving a valid step
 **Description**
 Create `useStepForm` hook in `packages/core/src/hooks` that encapsulates the logic currently in `EditableStepForm.tsx`.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Form logic encapsulation
+  Given the useStepForm hook
+  When initialized with step data
+  Then it should provide all necessary state (values, errors) and handlers (save, validate)
+  And it should handle side effects like profanity checks internally
+```
+
 **Subtasks**
 - [ ] Identify state variables (`stepEditValue`, `tooltip`, etc.).
   ```gherkin
@@ -367,6 +443,15 @@ Create `useStepForm` hook in `packages/core/src/hooks` that encapsulates the log
 
 **Description**
 Update `EditableStepForm.tsx` to use the new `useStepForm` hook.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Component simplified
+  Given the EditableStepForm component
+  When refactored to use useStepForm
+  Then it should contain primarily UI rendering logic
+  And complex state management should be delegated to the hook
+```
 
 **Subtasks**
 - [ ] Import `useStepForm` from `@digital-assistant/core`.
@@ -420,6 +505,14 @@ Scenario: Feature flags control UI rendering
 **Description**
 Move `src/config/CustomConfig.ts` to `packages/core/src/config/CustomConfig.ts` and export it.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Config available in core
+  Given the core package
+  When CustomConfig is imported
+  Then it should provide the correct default values and types
+```
+
 **Subtasks**
 - [ ] Create `packages/core/src/config` directory.
   ```gherkin
@@ -449,6 +542,15 @@ Move `src/config/CustomConfig.ts` to `packages/core/src/config/CustomConfig.ts` 
 
 **Description**
 Update `App.tsx` and other files to import `CustomConfig` from `@digital-assistant/core`.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Client uses Core Config
+  Given the client application
+  When it initializes
+  Then it should read configuration from @digital-assistant/core
+  And feature flags should behave as defined in the core config
+```
 
 **Subtasks**
 - [ ] Update imports in `App.tsx`.
@@ -508,6 +610,14 @@ Scenario: Notification styling in Shadow DOM
 **Description**
 Ensure `packages/core/src/util/notification/addNotification.ts` is robust and handles Shadow DOM injection correctly.
 
+**Acceptance Criteria**
+```gherkin
+Scenario: Core notification utility works
+  Given the addNotification utility
+  When called with a message and target
+  Then it should render the notification in the correct DOM location (including Shadow DOM)
+```
+
 **Subtasks**
 - [ ] Verify `sweetalert2` integration.
   ```gherkin
@@ -530,6 +640,15 @@ Ensure `packages/core/src/util/notification/addNotification.ts` is robust and ha
 
 **Description**
 Replace usage of `src/util/addNotification.ts` (Ant Design) with `@digital-assistant/core`'s `addNotification`.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Client uses Core Notifications
+  Given the client application
+  When a notification is triggered
+  Then it should use the core addNotification function
+  And the visual appearance should be consistent with the core implementation
+```
 
 **Subtasks**
 - [ ] Update imports in all files.
