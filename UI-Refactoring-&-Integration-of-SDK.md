@@ -1,8 +1,11 @@
-# [Epic] UI State & Auth Migration to Core
+# [Epic] Client-Side Core Integration & Refactoring
 
 **Parent:** [Epic] UI Application Refactoring & Implementation
+
 **Project:** UI Migration
+
 **Project Number:** 9
+
 **Labels:** epic, migration, core
 
 ## Objective
@@ -529,7 +532,7 @@ graph TD
     Client[Client App] --> |Imports| Config[Core CustomConfig]
     Config -->|Defines| Flags[Feature Flags]
     Flags -->|Controls| UI[UI Rendering]
-    UI -->|Show/Hide| Features[Profanity, Edit, etc]
+    UI -->|Show/Hide| Features["Features (Profanity, Edit, etc.)"]
 ```
 
 ### Technical Tasks
@@ -641,7 +644,7 @@ Scenario: Notification styling in Shadow DOM
 ```mermaid
 graph TD
     SDK[Core SDK] -->|Calls| Notification[addNotification Utility]
-    Notification -->|Injects| DOM[Shadow DOM / Document]
+    Notification -->|Injects| DOM["Shadow DOM / Document"]
     Notification -->|Uses| Swal[SweetAlert2]
     Client[Client App] -->|Triggers| Notification
 ```
@@ -855,3 +858,6 @@ Scenario: Client integration
     When user interacts
     Then it should delegate logic to SpeechManager
   ```
+
+
+
