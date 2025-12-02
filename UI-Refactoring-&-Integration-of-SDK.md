@@ -14,6 +14,7 @@ Migrate all UI state management, form updates, and login mechanisms (Keycloak) t
 - **Form Handling**: Migrate form state logic, validation, and submission handlers to `core` (e.g., via custom hooks).
 - **Configuration**: Migrate feature flags and custom configuration to `core` to centralize feature toggling.
 - **Notifications**: Migrate notification logic to `core` to allow SDK-triggered notifications independent of the client UI framework.
+- **Speech to Text**: Migrate speech recognition logic and language configurations to `core`. UI remains in client but consumes core logic.
 
 ## Success Criteria
 - All auth logic resides in `core`.
@@ -665,5 +666,139 @@ Scenario: Client uses Core Notifications
     When local file is deleted
     Then build should pass
   ```
+
+---
+
+## [Story] Migrate Speech to Text to Core
+**Parent:** [Epic] UI State & Auth Migration to Core
+**Labels:** story, speech, core
+
+### User Story
+As a developer, I want the speech-to-text logic and language configurations to be managed by the core SDK so that the feature is consistent and reusable, while the UI remains in the client.
+
+### Acceptance Criteria
+
+```gherkin
+Scenario: Language options provided by Core
+  Given the LanguageSelect component
+  When it initializes
+  Then it should fetch the available language list from the Core SDK
+  And the options should match the core configuration
+
+Scenario: Speech recognition handled by Core
+  Given the user selects a language
+  And clicks the microphone button
+  When speech is detected
+  Then the Core SDK should process the audio
+  And return the transcribed text to the client
+```
+
+### Technical Tasks
+- Move language config to core.
+- Implement `SpeechService` in core.
+- Update client components.
+
+#### [Task] Move Language Configuration to Core
+**Parent:** [Story] Migrate Speech to Text to Core
+**Labels:** task, dev
+
+**Description**
+Move the language list (currently `CONFIG.bcpLang`) to `packages/core/src/config/languages.ts` and export it.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Languages exported from core
+  Given the core package
+  When I import the language configuration
+  Then it should return the complete list of supported BCP languages
+```
+
+**Subtasks**
+- [ ] Create `packages/core/src/config/languages.ts`.
+  ```gherkin
+  Scenario: File creation
+    Given the config directory
+    When languages.ts is created
+    Then it should contain the BCP language array
+  ```
+- [ ] Export from `packages/core/index.ts`.
+  ```gherkin
+  Scenario: Public API
+    Given core index
+    When languages are exported
+    Then they should be accessible to the client
+  ```
+
+#### [Task] Implement SpeechService in Core
+**Parent:** [Story] Migrate Speech to Text to Core
+**Labels:** task, dev
+
+**Description**
+Create `SpeechService` (or `SpeechManager`) in `packages/core/src/services` to wrap `webkitSpeechRecognition`.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: SpeechService manages recognition
+  Given the SpeechService
+  When startListening is called with a language code
+  Then it should initialize webkitSpeechRecognition
+  And emit events for results and errors
+```
+
+**Subtasks**
+- [ ] Create `SpeechManager` class.
+  ```gherkin
+  Scenario: Class structure
+    Given SpeechManager
+    When instantiated
+    Then it should have methods for start, stop, and event subscription
+  ```
+- [ ] Implement `start(language)`, `stop()`.
+  ```gherkin
+  Scenario: Control methods
+    Given a SpeechManager instance
+    When start is called
+    Then the browser speech API should be invoked
+  ```
+- [ ] Handle browser compatibility checks.
+  ```gherkin
+  Scenario: Compatibility
+    Given a browser without speech support
+    When SpeechManager is used
+    Then it should handle the missing API gracefully
+  ```
+
+#### [Task] Update Client to use Core Speech Logic
+**Parent:** [Story] Migrate Speech to Text to Core
+**Labels:** task, dev
+
+**Description**
+Update `LanguageSelect.tsx` to use core config and `MicButton.tsx` to use `SpeechService`.
+
+**Acceptance Criteria**
+```gherkin
+Scenario: Client integration
+  Given the MicButton
+  When clicked
+  Then it should call SpeechService.start
+  And update the search input with the result from the service
+```
+
+**Subtasks**
+- [ ] Update `LanguageSelect` to import languages from core.
+  ```gherkin
+  Scenario: Language Select update
+    Given LanguageSelect component
+    When rendering options
+    Then it should map over the core language list
+  ```
+- [ ] Update `MicButton` to use `SpeechManager`.
+  ```gherkin
+  Scenario: MicButton update
+    Given MicButton component
+    When user interacts
+    Then it should delegate logic to SpeechManager
+  ```
+
 
 
