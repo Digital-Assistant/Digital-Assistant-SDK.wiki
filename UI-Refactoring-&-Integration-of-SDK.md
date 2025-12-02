@@ -1,3 +1,120 @@
+Here is the comprehensive detailed plan for the **Parent Epic**. This serves as the "Master Container" that tracks the overall modernization effort across the three sub-epics.
+
+---
+
+# [Epic] UI Application Refactoring & Implementation
+
+**Project:** UI Migration
+**Labels:** epic, master, architecture, refactoring
+**Status:** In Progress
+**Child Epics:** Epic 1, Epic 2, Epic 3
+
+## Objective
+To modularize and modernize the legacy client application by strictly decoupling **Business Logic**, **State Management**, and **Infrastructure** from the **UI Presentation Layer**.
+
+The goal is to transform the Client Application into a "Thin Client" (View Layer) that relies exclusively on the `@digital-assistant/core` shared library for all functionality. This establishes a reusable foundation for future applications (Web, Chrome Extension, Mobile) to share the exact same logic and security protocols.
+
+## High-Level System Architecture
+
+This diagram illustrates the **Target Architecture**. The Client App is reduced to a presentation layer, while the Core Package acts as the "Brain" and "Nervous System," mediating all interactions with external services (APIs, Identity Providers, Browser features).
+
+```mermaid
+graph TB
+    subgraph "Presentation Layer (Thin Client)"
+        UI[Client Application]
+        Views[React Components]
+        Layouts[Page Layouts]
+        UI --- Views --- Layouts
+    end
+
+    subgraph "The Bridge (@digital-assistant/core)"
+        direction TB
+        Hooks[Custom Hooks Interface]
+        AuthMgr[Auth Manager]
+        Store[Global Redux Store]
+        Services[Shared Services]
+        
+        Hooks --> Store
+        Hooks --> Services
+    end
+
+    subgraph "Infrastructure & External"
+        API[Backend APIs]
+        IDP[Keycloak Identity Provider]
+        Browser[Browser APIs Speech/Storage]
+    end
+
+    %% Relationships
+    UI -->|Consumes| Hooks
+    UI -->|Consumes| AuthMgr
+    
+    AuthMgr -->|Authenticates| IDP
+    Services -->|Wraps| Browser
+    Store -->|Syncs| API
+```
+
+## Strategic Value
+*   **Reusability:** The authentication and form logic can now be dropped into a Chrome Extension or Mobile App without rewriting code.
+*   **Consistency:** Global configuration and Feature Flags are managed in one place, ensuring all clients behave identically.
+*   **Maintainability:** The Client App becomes purely visual. Bugs in logic are fixed in `core` and propagated everywhere via package updates.
+*   **Testability:** Core logic can be unit tested without mounting React components or mocking the DOM.
+
+## Roadmap & Phasing
+
+This Master Epic is delivered in three distinct phases (Child Epics):
+
+### Phase 1: Foundation (Infrastructure)
+*   **Link:** [Epic 1] Core Infrastructure & Authentication Refactoring
+*   **Focus:** Establishing the "plumbing."
+*   **Key Deliverables:**
+    *   Centralized Configuration & Feature Flags.
+    *   Security & Authentication (Keycloak) moved to Core.
+    *   Session Management.
+
+### Phase 2: The Brain Transplant (State & Logic)
+*   **Link:** [Epic 2] State Management & Business Logic Migration
+*   **Focus:** Moving the data and decision-making logic.
+*   **Key Deliverables:**
+    *   Global Redux Store connected to Client.
+    *   `src/redux` folder deletion.
+    *   Complex Form Logic extracted to `useStepForm` hooks.
+
+### Phase 3: Utilities (Services)
+*   **Link:** [Epic 3] Shared UI Services & Utilities Migration
+*   **Focus:** Abstracting browser interactions.
+*   **Key Deliverables:**
+    *   Notification System (Shadow DOM compatible).
+    *   Speech-to-Text Services.
+
+## Master Acceptance Criteria
+
+```gherkin
+Feature: Full Architecture Refactoring
+  As a System Architect
+  I want a strict separation between UI and Logic
+  So that the system is scalable and maintainable
+
+  Scenario: Codebase Cleanup
+    Given the migration is marked complete
+    When I inspect the Client Application source code
+    Then I should see NO local Redux setup
+    And I should see NO direct Keycloak dependencies
+    And I should see NO raw API calls inside UI components
+
+  Scenario: Functional Parity
+    Given the refactored application
+    When a user performs a critical workflow (Login -> Edit Step -> Save -> Logout)
+    Then the behavior should be identical to the legacy application
+    And the network traffic should show interactions initiated by the Core package
+```
+
+## Risks & Mitigation
+| Risk | Impact | Mitigation Strategy |
+| :--- | :--- | :--- |
+| **Regression in Auth Flow** | Users cannot login | Do not merge Phase 1 until automated Cypress tests pass on the new AuthManager. |
+| **State Desynchronization** | UI doesn't reflect data | Use Redux DevTools to compare state snapshots between Legacy and Core stores during Phase 2. |
+| **Dependency Hell** | Version conflicts | Ensure `peerDependencies` in `@digital-assistant/core` are correctly set for React and Redux. |
+
 # [Epic 1] Core Infrastructure & Authentication Refactoring
 
 **Parent:** [Epic] UI Application Refactoring & Implementation
