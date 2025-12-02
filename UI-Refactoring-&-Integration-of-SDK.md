@@ -526,10 +526,10 @@ Scenario: Feature flags control UI rendering
 ### Architecture
 ```mermaid
 graph TD
-    Client[Client App] -->|Imports| Config[Core CustomConfig]
+    Client[Client App] --> |Imports| Config[Core CustomConfig]
     Config -->|Defines| Flags[Feature Flags]
     Flags -->|Controls| UI[UI Rendering]
-    UI -->|Show/Hide| Features[Features (Profanity, Edit, etc.)]
+    UI -->|Show/Hide| Features[Profanity, Edit, etc]
 ```
 
 ### Technical Tasks
