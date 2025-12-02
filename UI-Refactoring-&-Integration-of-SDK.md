@@ -179,6 +179,17 @@ Feature: Core Infrastructure Setup
 ### User Story
 As a developer, I want to centralize feature flags and configuration in the core package so that UI features can be toggled consistently across different implementations.
 
+### Architecture
+
+```mermaid
+graph TD
+    Core[Core Package] -->|Exports Defaults| Config[CustomConfig]
+    Client[Client App] -->|Imports| Config
+    Client -->|Initializes| Global[window.UDAGlobalConfig]
+    Global -->|Read By| Legacy[Legacy Components]
+    Config -->|Read By| Modern[Modern Components]
+```
+
 ### Acceptance Criteria
 ```gherkin
 Scenario: Feature flags control UI rendering
