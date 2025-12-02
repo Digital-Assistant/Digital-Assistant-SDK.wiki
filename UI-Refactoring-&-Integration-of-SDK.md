@@ -423,6 +423,26 @@ graph TD
 - Notifications can be triggered via SDK without Ant Design dependency.
 - Speech logic is centralized in `SpeechManager`.
 
+## Epic Acceptance Criteria
+```gherkin
+Feature: Shared UI Services
+  As a developer
+  I want utilities like notifications and speech to be framework-agnostic
+  So that I can use them in any host environment (Web, Extension, Mobile)
+
+  Scenario: Notification Independence
+    Given a non-React environment (e.g., plain JavaScript or Shadow DOM)
+    When the core notification service is invoked
+    Then the notification should render correctly without crashing
+    And it should look consistent with the main application
+
+  Scenario: Speech Service Abstraction
+    Given the application is running in a supported browser
+    When the speech recognition service is initialized
+    Then it should abstract the browser-specific API (webkit vs standard)
+    And emit standard events that the UI can consume
+```
+
 ---
 
 ## [Story] Decouple Notification System from UI Framework
