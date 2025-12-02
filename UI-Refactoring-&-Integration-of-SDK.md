@@ -1,18 +1,16 @@
-# [Epic] UI Application Refactoring & Implementation
+# [Parent Epic] UI Application Refactoring & Implementation
 
 **Project:** UI Migration
 **Labels:** epic, master, architecture, refactoring
 **Status:** In Progress
-**Child Epics:** Epic 1, Epic 2, Epic 3
+**Child Epics:** Epic 9, Epic 10, Epic 11
 
 ## Objective
 To modularize and modernize the legacy client application by strictly decoupling **Business Logic**, **State Management**, and **Infrastructure** from the **UI Presentation Layer**.
 
-The goal is to transform the Client Application into a "Thin Client" (View Layer) that relies exclusively on the `@digital-assistant/core` shared library for all functionality. This establishes a reusable foundation for future applications (Web, Chrome Extension, Mobile) to share the exact same logic and security protocols.
+The goal is to transform the Client Application into a "Thin Client" (View Layer) that relies exclusively on the `@digital-assistant/core` shared library for all functionality.
 
 ## High-Level System Architecture
-
-This diagram illustrates the **Target Architecture**. The Client App is reduced to a presentation layer, while the Core Package acts as the "Brain" and "Nervous System," mediating all interactions with external services (APIs, Identity Providers, Browser features).
 
 ```mermaid
 graph TB
@@ -49,41 +47,7 @@ graph TB
     Store -->|Syncs| API
 ```
 
-## Strategic Value
-*   **Reusability:** The authentication and form logic can now be dropped into a Chrome Extension or Mobile App without rewriting code.
-*   **Consistency:** Global configuration and Feature Flags are managed in one place, ensuring all clients behave identically.
-*   **Maintainability:** The Client App becomes purely visual. Bugs in logic are fixed in `core` and propagated everywhere via package updates.
-*   **Testability:** Core logic can be unit tested without mounting React components or mocking the DOM.
-
-## Roadmap & Phasing
-
-This Master Epic is delivered in three distinct phases (Child Epics):
-
-### Phase 1: Foundation (Infrastructure)
-*   **Link:** [Epic 1] Core Infrastructure & Authentication Refactoring
-*   **Focus:** Establishing the "plumbing."
-*   **Key Deliverables:**
-    *   Centralized Configuration & Feature Flags.
-    *   Security & Authentication (Keycloak) moved to Core.
-    *   Session Management.
-
-### Phase 2: The Brain Transplant (State & Logic)
-*   **Link:** [Epic 2] State Management & Business Logic Migration
-*   **Focus:** Moving the data and decision-making logic.
-*   **Key Deliverables:**
-    *   Global Redux Store connected to Client.
-    *   `src/redux` folder deletion.
-    *   Complex Form Logic extracted to `useStepForm` hooks.
-
-### Phase 3: Utilities (Services)
-*   **Link:** [Epic 3] Shared UI Services & Utilities Migration
-*   **Focus:** Abstracting browser interactions.
-*   **Key Deliverables:**
-    *   Notification System (Shadow DOM compatible).
-    *   Speech-to-Text Services.
-
 ## Master Acceptance Criteria
-
 ```gherkin
 Feature: Full Architecture Refactoring
   As a System Architect
@@ -101,15 +65,10 @@ Feature: Full Architecture Refactoring
     Given the refactored application
     When a user performs a critical workflow (Login -> Edit Step -> Save -> Logout)
     Then the behavior should be identical to the legacy application
-    And the network traffic should show interactions initiated by the Core package
 ```
 
-## Risks & Mitigation
-| Risk | Impact | Mitigation Strategy |
-| :--- | :--- | :--- |
-| **Regression in Auth Flow** | Users cannot login | Do not merge Phase 1 until automated Cypress tests pass on the new AuthManager. |
-| **State Desynchronization** | UI doesn't reflect data | Use Redux DevTools to compare state snapshots between Legacy and Core stores during Phase 2. |
-| **Dependency Hell** | Version conflicts | Ensure `peerDependencies` in `@digital-assistant/core` are correctly set for React and Redux. |
+---
+---
 
 # [Epic 1] Core Infrastructure & Authentication Refactoring
 
@@ -119,50 +78,11 @@ Feature: Full Architecture Refactoring
 **Labels:** epic, migration, core, auth, infrastructure
 
 ## Objective
-Establish the foundational configuration and security layer within the `@digital-assistant/core` package. This ensures the application can boot, configure itself (Feature Flags), and authenticate users securely using the shared library before migrating complex business logic.
+Establish the foundational configuration and security layer within the `@digital-assistant/core` package.
 
-## High-Level Architecture
-This diagram illustrates how the Client Application bootstraps by strictly depending on Core resources for configuration and authentication before rendering the UI.
-
-```mermaid
-graph TD
-    subgraph "Client Application"
-        Boot[App Bootstrap]
-    end
-    
-    subgraph "@digital-assistant/core"
-        Config[Global Configuration]
-        Auth[AuthManager]
-        Storage[Session Storage]
-    end
-    
-    subgraph "External"
-        Keycloak[Keycloak IDP]
-    end
-
-    Boot -->|1. Loads Static Config| Config
-    Boot -->|2. Initializes| Auth
-    Auth -->|3. Checks Token| Storage
-    Auth -->|4. Redirects if needed | Keycloak
-```
-
-## Scope
-- **Configuration**: Migrate feature flags and custom configuration to `core`.
-- **Authentication**: Move Keycloak integration, session management, and auth services to `core`.
-
-## Success Criteria
-- All auth logic resides in `core`.
-- `AuthService` is removed from the client.
-- Configuration is loaded exclusively from `core`.
-- No regression in login flow.
-
-### Epic Acceptance Criteria
+## Epic Acceptance Criteria
 ```gherkin
 Feature: Core Infrastructure Setup
-  As a product owner
-  I want the app to boot using Core config and auth
-  So that the foundation is secure and reusable
-
   Scenario: Application Bootstrap
     Given the application is starting
     When it initializes
@@ -170,17 +90,13 @@ Feature: Core Infrastructure Setup
     And the AuthManager should determine the session state
 ```
 
----
-
 ## [Story] Centralize Application Configuration
-**Parent:** [Epic 1] Core Infrastructure & Authentication Refactoring
 **Labels:** story, config, core
 
 ### User Story
-As a developer, I want to centralize feature flags and configuration in the core package so that UI features can be toggled consistently across different implementations.
+As a developer, I want to centralize feature flags and configuration in the core package so that UI features can be toggled consistently.
 
 ### Architecture
-
 ```mermaid
 graph TD
     Core[Core Package] -->|Exports Defaults| Config[CustomConfig]
@@ -199,22 +115,26 @@ Scenario: Feature flags control UI rendering
 ```
 
 ### Technical Tasks
+
 #### [Task] Port CustomConfig and Feature Flags to Core
 **Description:** Move `src/config/CustomConfig.ts` to `packages/core/src/config/CustomConfig.ts` and ensure types are exported.
-- [ ] Create `packages/core/src/config` directory.
-- [ ] Move `CustomConfig.ts` to core and ensure types are exported.
-- [ ] Export from `packages/core/index.ts`.
+**Agent Verification Steps:**
+1.  **File Existence:** `packages/core/src/config/CustomConfig.ts` must exist.
+2.  **Type Export:** The file must export `interface CustomConfig`.
+3.  **Value Export:** The file must export a default configuration object.
+4.  **Index Export:** `packages/core/index.ts` must export `CustomConfig` and `CustomConfigPropTypes`.
 
 #### [Task] Refactor Client to Consume Core Configuration
 **Description:** Update `App.tsx` and other files to import `CustomConfig` from `@digital-assistant/core`.
-- [ ] Update imports in `App.tsx`.
-- [ ] Verify global assignment `window.UDAGlobalConfig` is populated from core.
-- [ ] Remove local `src/config/CustomConfig.ts`.
+**Agent Verification Steps:**
+1.  **Import Update:** `src/App.tsx` must import config from `@digital-assistant/core`.
+2.  **Global Assignment:** Confirm `window.UDAGlobalConfig` is assigned values from the imported core config.
+3.  **Legacy Cleanup:** Verify `src/config/CustomConfig.ts` has been deleted.
+4.  **Build Check:** Run `npm run build` on the client to ensure no missing module errors.
 
 ---
 
 ## [Story] Abstract Authentication Logic into Core Manager
-**Parent:** [Epic 1] Core Infrastructure & Authentication Refactoring
 **Labels:** story, auth, core, security
 
 ### User Story
@@ -239,23 +159,30 @@ Scenario: User logs in successfully via Core AuthManager
 ```
 
 ### Technical Tasks
+
 #### [Task] Port Keycloak Adapters and Auth Utilities to Core
 **Description:** Move `src/util/KeycloakStore.ts` and related auth utilities to `packages/core/src/auth`.
-- [ ] Create `packages/core/src/auth` directory.
-- [ ] Move files and update imports.
-- [ ] Ensure `keycloak-js` dependency is added to `packages/core/package.json`.
+**Agent Verification Steps:**
+1.  **File Location:** `packages/core/src/auth/KeycloakStore.ts` exists.
+2.  **Dependencies:** `packages/core/package.json` includes `keycloak-js` in dependencies.
+3.  **Imports:** The file does not import from `../../src` (no relative imports back to client).
+4.  **Compilation:** Run `tsc` in `packages/core` to ensure the file compiles without errors.
 
 #### [Task] Implement AuthManager Service Class in Core
 **Description:** Refactor `AuthService.ts` into a class in `core` that manages the auth lifecycle.
-- [ ] Create `AuthManager` class in `core`.
-- [ ] Implement methods: `login`, `logout`, `checkSession`, `refreshToken`.
-- [ ] Implement `validateToken` and `handleLogout`.
+**Agent Verification Steps:**
+1.  **Class Definition:** `AuthManager` class is defined in `packages/core/src/auth/AuthManager.ts`.
+2.  **Method Signatures:** Class contains public methods: `login()`, `logout()`, `getToken()`, `isAuthenticated()`.
+3.  **Event Handling:** Code contains logic to handle Keycloak `onTokenExpired` events.
+4.  **Storage:** Code uses `sessionStorage` or `localStorage` to persist state, not global variables.
 
 #### [Task] Integrate Client App with Core AuthManager
 **Description:** Update the frontend client to use the new `AuthManager` from `core` and remove local `AuthService`.
-- [ ] Remove local `AuthService.ts`.
-- [ ] Update `App.tsx` to import `AuthManager` from `@digital-assistant/core`.
-- [ ] Verify application startup and auth flow.
+**Agent Verification Steps:**
+1.  **Cleanup:** `src/services/AuthService.ts` (or equivalent) is deleted.
+2.  **Initialization:** `src/App.tsx` initializes `AuthManager` on mount.
+3.  **Usage:** Search codebase for `AuthService.login`; strictly 0 results found.
+4.  **Replacement:** Search codebase for `AuthManager.login`; results found in Login component.
 
 ---
 ---
@@ -268,47 +195,11 @@ Scenario: User logs in successfully via Core AuthManager
 **Labels:** epic, migration, core, state, forms
 
 ## Objective
-Migrate the "brain" of the application. This involves switching the Global Redux store to the Core implementation and extracting complex form logic (validation, data handling) into reusable React Hooks.
+Migrate the "brain" of the application. This involves switching the Global Redux store to the Core implementation and extracting complex form logic into reusable React Hooks.
 
-## High-Level Architecture
-This diagram shows the unidirectional data flow where the Client UI never modifies state directly, but interacts through Core Hooks and the Core Store.
-
-```mermaid
-graph LR
-    subgraph "Client UI"
-        Component[React Component]
-    end
-    
-    subgraph "@digital-assistant/core"
-        Hook[Custom Hooks e.g., useStepForm]
-        Validation[Validation Logic]
-        Store[Redux Store]
-        Slices[State Slices]
-    end
-
-    Component -->|Interacts| Hook
-    Hook -->|Validates| Validation
-    Hook -->|Dispatches| Store
-    Store -->|Updates| Slices
-    Slices -->|Selects Data| Component
-```
-
-## Scope
-- **State Management**: Switch client to use the existing Redux store in `core`.
-- **Form Handling**: Migrate form state logic, validation, and submission handlers to `core` hooks.
-
-## Success Criteria
-- Client application uses the Redux store from `@digital-assistant/core`.
-- Local `src/redux` directory is removed.
-- Complex form logic is encapsulated in `useStepForm`.
-
-### Epic Acceptance Criteria
+## Epic Acceptance Criteria
 ```gherkin
 Feature: State and Logic Migration
-  As a developer
-  I want business logic separated from UI components
-  So that I can test logic in isolation and reuse it
-
   Scenario: State Updates
     Given the user performs an action
     When the action is dispatched
@@ -316,17 +207,13 @@ Feature: State and Logic Migration
     And the UI should reflect the change
 ```
 
----
-
 ## [Story] Unify Global State Management
-**Parent:** [Epic 2] State Management & Business Logic Migration
 **Labels:** story, state, redux, core
 
 ### User Story
-As a developer, I want to switch the client application to use the existing Redux store in the core package to eliminate code duplication and ensure consistency.
+As a developer, I want to switch the client application to use the existing Redux store in the core package to eliminate code duplication.
 
 ### Architecture
-
 ```mermaid
 graph TD
     Client[Client Components] -->|Dispatch Action| Store[Core Redux Store]
@@ -345,26 +232,32 @@ Scenario: Application initializes with Core Redux Store
 ```
 
 ### Technical Tasks
+
 #### [Task] Audit and Synchronize Core Redux Slices
-**Description:** Verify that `packages/core/src/store` contains all necessary slices (`user`, `editing`, etc.) and matches the functionality of local `src/redux`.
-- [ ] Compare `src/redux/editingStep.ts` with `packages/core/src/store/slices/editingSlice.ts`.
-- [ ] Compare `src/redux/validation.ts` with `packages/core/src/store/slices/validationSlice.ts`.
+**Description:** Verify that `packages/core/src/store` contains all necessary slices and matches local functionality.
+**Agent Verification Steps:**
+1.  **File Check:** `packages/core/src/store/slices/editingSlice.ts` exists.
+2.  **File Check:** `packages/core/src/store/slices/validationSlice.ts` exists.
+3.  **Action Check:** Verify `editingSlice` exports actions for `setStepName` and `setStepDescription`.
+4.  **Type Check:** Ensure slice State interfaces match the Client's `src/types` requirements.
 
 #### [Task] Inject Core Store into Client Application
 **Description:** Update `src/index.tsx` to provide the store from `core`.
-- [ ] Import `store` from `@digital-assistant/core`.
-- [ ] Wrap app with `<Provider store={store}>`.
-- [ ] Update components to use hooks (`useAppDispatch`, `useAppSelector`) from core.
+**Agent Verification Steps:**
+1.  **Provider Import:** `src/index.tsx` imports `store` from `@digital-assistant/core`.
+2.  **Hook Usage:** `src/hooks/redux.ts` (if exists) re-exports `useAppDispatch` and `useAppSelector` from `@digital-assistant/core`.
+3.  **No Local Store:** `src/index.tsx` does NOT import `createStore` or `configureStore` locally.
 
 #### [Task] Decommission Legacy Redux Directory
 **Description:** Remove the redundant `src/redux` directory.
-- [ ] Delete `src/redux` directory.
-- [ ] Verify no local imports remain.
+**Agent Verification Steps:**
+1.  **Deletion:** Directory `src/redux` does not exist.
+2.  **Import Scan:** specific regex search `from ['"]\.\.?\/redux` returns 0 matches in `src/`.
+3.  **Build:** `npm start` launches the application without "Module not found" errors.
 
 ---
 
 ## [Story] Extract Step Editing Logic to Core Hooks
-**Parent:** [Epic 2] State Management & Business Logic Migration
 **Labels:** story, forms, core, hooks
 
 ### User Story
@@ -387,17 +280,22 @@ Scenario: Validating step name input
 ```
 
 ### Technical Tasks
+
 #### [Task] Implement useStepForm Hook with Validation
 **Description:** Create `useStepForm` hook in `packages/core/src/hooks` encapsulating logic from `EditableStepForm.tsx`.
-- [ ] Identify state variables (`stepEditValue`, `tooltip`) and handlers.
-- [ ] Create `useStepForm` hook returning state and handlers.
-- [ ] Move `profanityCheck` and other service calls to be managed by the hook.
+**Agent Verification Steps:**
+1.  **File Creation:** `packages/core/src/hooks/useStepForm.ts` exists.
+2.  **Signature:** Hook accepts `initialData` and returns `{ values, errors, handleChange, handleSubmit }`.
+3.  **Logic Port:** The `profanityCheck` logic is present inside the `handleSubmit` or validation function within the hook.
+4.  **Dependency:** Hook imports actions from `../store/slices/editingSlice`.
 
 #### [Task] Refactor EditableStepForm to Consume Hook
 **Description:** Update `EditableStepForm.tsx` to use the new `useStepForm` hook.
-- [ ] Import `useStepForm` from `@digital-assistant/core`.
-- [ ] Replace local state and handlers with hook values.
-- [ ] Ensure UI behaves exactly as before.
+**Agent Verification Steps:**
+1.  **Import:** `EditableStepForm.tsx` imports `useStepForm` from `@digital-assistant/core`.
+2.  **State Removal:** Component does NOT contain `useState` for form fields (delegated to hook).
+3.  **Logic Removal:** Component does NOT contain `checkProfanity` function definition (delegated to hook).
+4.  **Render Check:** Component uses variables returned from the hook (e.g., `form.values.name`) in the JSX.
 
 ---
 ---
@@ -410,72 +308,24 @@ Scenario: Validating step name input
 **Labels:** epic, migration, core, ui-services
 
 ## Objective
-Migrate isolated UI services that interact with browser APIs (Speech Recognition) or global UI overlays (Notifications) to ensure they work independently of the specific UI framework.
-
-## High-Level Architecture
-This diagram illustrates the "Service Layer" pattern where Core provides framework-agnostic wrappers for Browser APIs and DOM manipulation.
-
-```mermaid
-graph TD
-    subgraph "Client"
-        UI[UI Components]
-    end
-    
-    subgraph "@digital-assistant/core"
-        Speech[SpeechManager]
-        Notify[NotificationUtil]
-    end
-    
-    subgraph "Environment / Browser"
-        WebAPI[Web Speech API]
-        Shadow[Shadow DOM Root]
-    end
-
-    UI -->|Triggers| Speech
-    UI -->|Triggers| Notify
-    Speech -->|Wraps| WebAPI
-    Notify -->|Injects into| Shadow
-```
-
-## Scope
-- **Notifications**: Migrate notification logic to `core`.
-- **Speech to Text**: Migrate speech recognition logic and language configurations to `core`.
-
-## Success Criteria
-- Notifications can be triggered via SDK without Ant Design dependency.
-- Speech logic is centralized in `SpeechManager`.
+Migrate isolated UI services that interact with browser APIs (Speech Recognition) or global UI overlays (Notifications).
 
 ## Epic Acceptance Criteria
 ```gherkin
 Feature: Shared UI Services
-  As a developer
-  I want utilities like notifications and speech to be framework-agnostic
-  So that I can use them in any host environment (Web, Extension, Mobile)
-
   Scenario: Notification Independence
-    Given a non-React environment (e.g., plain JavaScript or Shadow DOM)
+    Given a non-React environment
     When the core notification service is invoked
     Then the notification should render correctly without crashing
-    And it should look consistent with the main application
-
-  Scenario: Speech Service Abstraction
-    Given the application is running in a supported browser
-    When the speech recognition service is initialized
-    Then it should abstract the browser-specific API (webkit vs standard)
-    And emit standard events that the UI can consume
 ```
 
----
-
 ## [Story] Decouple Notification System from UI Framework
-**Parent:** [Epic 3] Shared UI Services & Utilities Migration
 **Labels:** story, notification, core
 
 ### User Story
 As a developer, I want the notification system to be part of the core SDK so that notifications can be triggered independently of the client's UI framework.
 
 ### Architecture
-
 ```mermaid
 graph TD
     Client[Client App] -->|Calls| Util[Core NotificationUtil]
@@ -492,24 +342,29 @@ graph TD
 Scenario: SDK triggers notification without UI dependency
   Given the SDK is initialized
   When the SDK calls addNotification
-  Then a notification should appear on the screen (e.g., via SweetAlert2)
+  Then a notification should appear on the screen
 ```
 
 ### Technical Tasks
+
 #### [Task] Harden Core Notification Utility for Shadow DOM
-**Description:** Ensure `packages/core/src/util/notification/addNotification.ts` is robust and handles Shadow DOM injection correctly.
-- [ ] Verify `sweetalert2` integration.
-- [ ] Test Shadow DOM injection logic.
+**Description:** Ensure `packages/core/src/util/notification/addNotification.ts` is robust and handles Shadow DOM injection.
+**Agent Verification Steps:**
+1.  **Library Check:** `sweetalert2` is listed in `packages/core/package.json`.
+2.  **Shadow Logic:** The function checks for a `shadowRoot` target container passed as an optional argument.
+3.  **Fallback:** If no Shadow DOM target is provided, it defaults to `document.body`.
+4.  **Styling:** Verify that styles are injected into the shadow root if present.
 
 #### [Task] Replace Client Notification Calls with Core SDK
 **Description:** Replace usage of `src/util/addNotification.ts` with `@digital-assistant/core`'s `addNotification`.
-- [ ] Update imports in all files.
-- [ ] Remove local `src/util/addNotification.ts`.
+**Agent Verification Steps:**
+1.  **Global Replace:** Perform find/replace of local import path with `@digital-assistant/core`.
+2.  **Deletion:** `src/util/addNotification.ts` is deleted.
+3.  **Verification:** Trigger an error in the UI (e.g., failed login) and verify the alert still appears.
 
 ---
 
 ## [Story] Abstract Speech Recognition Service to Core
-**Parent:** [Epic 3] Shared UI Services & Utilities Migration
 **Labels:** story, speech, core
 
 ### User Story
@@ -532,18 +387,25 @@ Scenario: Speech recognition handled by Core
 ```
 
 ### Technical Tasks
+
 #### [Task] Centralize BCP Language Configuration
 **Description:** Move the language list to `packages/core/src/config/languages.ts`.
-- [ ] Create `packages/core/src/config/languages.ts`.
-- [ ] Export from `packages/core/index.ts`.
+**Agent Verification Steps:**
+1.  **File Existence:** `packages/core/src/config/languages.ts` exists.
+2.  **Export:** The file exports a constant array `BCP_LANGUAGES`.
+3.  **Import:** `packages/core/index.ts` exports `BCP_LANGUAGES`.
 
 #### [Task] Implement SpeechManager Service Wrapper
 **Description:** Create `SpeechManager` in `packages/core/src/services` to wrap `webkitSpeechRecognition`.
-- [ ] Create `SpeechManager` class.
-- [ ] Implement `start(language)` and `stop()`.
-- [ ] Handle browser compatibility checks.
+**Agent Verification Steps:**
+1.  **Class Definition:** `SpeechManager` class exists in Core.
+2.  **Browser Check:** Constructor checks for `window.webkitSpeechRecognition`.
+3.  **Callback Pattern:** The class accepts a callback function for `onResult` and `onError`.
+4.  **Cleanup:** The `stop()` method correctly calls `recognition.stop()`.
 
 #### [Task] Connect MicButton and LanguageSelect to Core Speech Services
 **Description:** Update client components to use core speech services.
-- [ ] Update `LanguageSelect` to import languages from core.
-- [ ] Update `MicButton` to use `SpeechManager`.
+**Agent Verification Steps:**
+1.  **LanguageSelect:** Component imports `BCP_LANGUAGES` from core and maps them to `<option>` tags.
+2.  **MicButton:** Component instantiates `new SpeechManager()` (or uses a singleton).
+3.  **Handler:** The `onResult` callback in the component correctly sets the component's local text state.
