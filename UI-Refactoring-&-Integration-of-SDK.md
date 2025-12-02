@@ -1,7 +1,3 @@
-Here is the comprehensive detailed plan for the **Parent Epic**. This serves as the "Master Container" that tracks the overall modernization effort across the three sub-epics.
-
----
-
 # [Epic] UI Application Refactoring & Implementation
 
 **Project:** UI Migration
