@@ -325,6 +325,17 @@ Feature: State and Logic Migration
 ### User Story
 As a developer, I want to switch the client application to use the existing Redux store in the core package to eliminate code duplication and ensure consistency.
 
+### Architecture
+
+```mermaid
+graph TD
+    Client[Client Components] -->|Dispatch Action| Store[Core Redux Store]
+    Store -->|Reducers| RootReducer[Root Reducer]
+    RootReducer -->|Updates| UserSlice[User Slice]
+    RootReducer -->|Updates| EditSlice[Editing Slice]
+    Store -->|Select State| Client
+```
+
 ### Acceptance Criteria
 ```gherkin
 Scenario: Application initializes with Core Redux Store
@@ -462,6 +473,19 @@ Feature: Shared UI Services
 
 ### User Story
 As a developer, I want the notification system to be part of the core SDK so that notifications can be triggered independently of the client's UI framework.
+
+### Architecture
+
+```mermaid
+graph TD
+    Client[Client App] -->|Calls| Util[Core NotificationUtil]
+    Util -->|Configures| Lib[SweetAlert2 / Toast Lib]
+    Util -->|Checks| Env[Environment Context]
+    Env -->|Target: Web| Body[Document Body]
+    Env -->|Target: Extension| Shadow[Shadow DOM]
+    Lib -->|Injects HTML| Body
+    Lib -->|Injects HTML| Shadow
+```
 
 ### Acceptance Criteria
 ```gherkin
