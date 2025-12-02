@@ -75,6 +75,15 @@ Scenario: User logout clears session securely
   And the user should be redirected back to the public landing page
 ```
 
+### Architecture
+```mermaid
+graph TD
+    Client[Client App] -->|Uses| AuthManager[Core AuthManager]
+    AuthManager -->|Manages| Keycloak[Keycloak Instance]
+    AuthManager -->|Stores| Storage[Secure Storage]
+    Keycloak -->|Authenticates| IDP[Identity Provider]
+```
+
 ### Technical Tasks
 - Move `AuthService` to core.
 - Implement `AuthManager` interface.
@@ -247,6 +256,16 @@ Scenario: Updating step details updates the global state
   And the UI should reflect the updated description
 ```
 
+### Architecture
+```mermaid
+graph TD
+    Client[Client Components] -->|Dispatch Actions| Store[Core Redux Store]
+    Store -->|Updates| Slices[Core Slices]
+    Slices -->|User| UserSlice[User Slice]
+    Slices -->|Editing| EditSlice[Editing Slice]
+    Store -->|Select State| Client
+```
+
 ### Technical Tasks
 - Verify core slices.
 - Connect client to core store.
@@ -387,6 +406,15 @@ Scenario: Saving a valid step
   And the record should be updated in the core store
 ```
 
+### Architecture
+```mermaid
+graph TD
+    Form[EditableStepForm] -->|Uses| Hook[useStepForm Hook]
+    Hook -->|Validates| Validation[Core Validation Logic]
+    Hook -->|Updates| Store[Core Redux Store]
+    Hook -->|Checks| Profanity[Profanity Service]
+```
+
 ### Technical Tasks
 - Extract logic to `useStepForm` hook.
 - Move validation to core.
@@ -495,6 +523,15 @@ Scenario: Feature flags control UI rendering
   Then UI sections (e.g., profanity check, edit name) should be visible or hidden based on the core configuration
 ```
 
+### Architecture
+```mermaid
+graph TD
+    Client[Client App] -->|Imports| Config[Core CustomConfig]
+    Config -->|Defines| Flags[Feature Flags]
+    Flags -->|Controls| UI[UI Rendering]
+    UI -->|Show/Hide| Features[Features (Profanity, Edit, etc.)]
+```
+
 ### Technical Tasks
 - Move `CustomConfig` to core.
 - Update client to use core config.
@@ -600,6 +637,15 @@ Scenario: Notification styling in Shadow DOM
   Then it should be correctly styled and appended within the Shadow DOM container
 ```
 
+### Architecture
+```mermaid
+graph TD
+    SDK[Core SDK] -->|Calls| Notification[addNotification Utility]
+    Notification -->|Injects| DOM[Shadow DOM / Document]
+    Notification -->|Uses| Swal[SweetAlert2]
+    Client[Client App] -->|Triggers| Notification
+```
+
 ### Technical Tasks
 - Verify core notification logic.
 - Switch client to core notifications.
@@ -691,6 +737,16 @@ Scenario: Speech recognition handled by Core
   When speech is detected
   Then the Core SDK should process the audio
   And return the transcribed text to the client
+```
+
+### Architecture
+```mermaid
+graph TD
+    Mic[MicButton Component] -->|Calls| Manager[Core SpeechManager]
+    Manager -->|Uses| WebAPI[Web Speech API]
+    WebAPI -->|Returns| Text[Transcribed Text]
+    Manager -->|Emits| Event[Speech Event]
+    Client[Client App] -->|Listens| Event
 ```
 
 ### Technical Tasks
@@ -799,6 +855,3 @@ Scenario: Client integration
     When user interacts
     Then it should delegate logic to SpeechManager
   ```
-
-
-
