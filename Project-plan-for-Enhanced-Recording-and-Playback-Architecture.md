@@ -68,20 +68,3 @@
         *   *Subtask:* Implement a "Playback Logs" console to show which heuristic was used.
 
 ---
-
-### **Recommended Implementation Timeline**
-
-| Phase | Focus | Duration |
-| :--- | :--- | :--- |
-| **Phase 1** | Epic 1 (Schema) & Epic 4 (Web Adapter) | Weeks 1-3 |
-| **Phase 2** | Epic 2 (Recorder) & Epic 3 (Basic Playback) | Weeks 4-7 |
-| **Phase 3** | Epic 3 (Self-Healing) & Epic 4 (Desktop Adapter) | Weeks 8-11 |
-| **Phase 4** | Epic 5 (CLI & Debugger) | Weeks 12-14 |
-| **Phase 5** | End-to-End Testing & Documentation | Weeks 15-16 |
-
----
-
-### **Technical Success Metrics (KPIs)**
-1.  **Element Recovery Rate:** % of elements found via heuristics when the primary ID changes (Target: >90%).
-2.  **Cross-Platform Parity:** Ensure >95% of the same JSON schema is used for both Web and Desktop recordings.
-3.  **Playback Latency:** The overhead of the "Smart-Wait" logic should not exceed 200ms per action.
