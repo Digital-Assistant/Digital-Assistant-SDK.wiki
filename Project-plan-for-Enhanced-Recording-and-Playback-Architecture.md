@@ -1,155 +1,87 @@
-### **Epic 1: Universal Element Schema & Discovery Foundation**
-**Description:** Define the "Universal Element Object" (UEO) that allows the SDK to understand a UI component regardless of whether it is a Web `<div>`, a Windows `Button`, or a Mobile `View`.
+### **Epic 1: Foundation & Universal Schema Definition**
+*Goal: Establish the standardized data structure for representing elements across different platforms (Web, Desktop, Mobile).*
 
-#### **Epic Architecture (Class Diagram)**
-```mermaid
-classDiagram
-    class UniversalElementObject {
-        +String internalId
-        +Map platformAttributes
-        +Map contextualMetadata
-        +List multiHeuristics
-        +calculateFingerprint()
-    }
-    class MultiHeuristics {
-        +String xpath
-        +String cssSelector
-        +String accessibilityId
-        +String textContent
-        +Coordinates visualBounds
-    }
-    UniversalElementObject *-- MultiHeuristics
-```
-
-*   **User Story 1.1:** As a developer, I want a standardized JSON schema for UI elements to ensure cross-platform compatibility.
-    *   **User Story Diagram (JSON Structure Flow):**
-    ```mermaid
-    graph LR
-        A[Raw UI Node] --> B{Schema Mapper}
-        B --> C[UEO: Attributes]
-        B --> D[UEO: Context]
-        B --> E[UEO: Visuals]
-        C & D & E --> F[Validated UEO JSON]
-    ```
-    *   **Issue 1.1.1: Design UEO Metadata Schema**
-        *   *Subtasks:* Define core attributes (ID, Role, Name); Define context attributes (Parent/Sibling snapshots).
-    *   **Issue 1.1.2: Implement Schema Validation Logic**
-        *   *Subtasks:* Create JSON Schema definition; Implement validation middleware in the SDK.
+*   **User Story 1.1: As a developer, I want a standardized JSON schema for "Universal Elements" so that recordings are platform-agnostic.**
+    *   **Issue (Task):** Design the Universal Element Object (UEO) Schema.
+        *   *Subtask:* Define core attributes (ID, XPath, CSS, ARIA labels).
+        *   *Subtask:* Define metadata attributes (Visibility, Z-index, Parent/Child context).
+        *   *Subtask:* Implement JSON Schema validation logic.
+*   **User Story 1.2: As a system, I need a unique fingerprinting algorithm to identify elements when IDs change.**
+    *   **Issue (Task):** Develop the Multi-Heuristic Identification Logic.
+        *   *Subtask:* Create a weighted scoring system for element matching (e.g., text content = 40%, location = 10%, tag = 50%).
+        *   *Subtask:* Build a "Fuzzy Match" utility for text-based element recovery.
 
 ---
 
 ### **Epic 2: Context-Aware Recording Engine**
-**Description:** The recorder must capture "Intent." When a user clicks, the engine captures the target element plus its surroundings (The "Context") to build a resilient anchor.
+*Goal: Build the "Recorder" that captures not just the click, but the environmental context of the UI.*
 
-#### **Epic Architecture (Sequence Diagram)**
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant I as Interceptor
-    participant C as ContextManager
-    participant S as Storage
-    U->>I: Click/Input Action
-    I->>C: Capture Target + 3-Level Hierarchy
-    C->>C: Generate Weighted Fingerprint
-    C->>S: Save Universal Action Event
-```
-
-*   **User Story 2.1:** As a user, I want the recorder to group rapid interactions (like typing) into single intent-based actions.
-    *   **User Story Diagram (Debounce Logic):**
-    ```mermaid
-    stateDiagram-v2
-        [*] --> Listening
-        Listening --> Buffering: KeyDown Event
-        Buffering --> Buffering: New KeyStroke < 500ms
-        Buffering --> Finalizing: Idle > 500ms
-        Finalizing --> Listening: Commit to UEO
-    ```
-    *   **Issue 2.1.1: Implement Global Event Interceptor**
-        *   *Subtasks:* Create low-level hooks for Mouse/Keyboard; Filter out system-level noise events.
-    *   **Issue 2.1.2: Contextual Snapshot Module**
-        *   *Subtasks:* Implement "Sibling-Tree" capture; Store computed CSS/styles for visual matching.
+*   **User Story 2.1: As a user, I want the recorder to capture intent-based actions rather than raw coordinates.**
+    *   **Issue (Task):** Implement Event Interception Layer.
+        *   *Subtask:* Create global event listeners for `click`, `input`, `drag`, and `scroll`.
+        *   *Subtask:* Implement logic to "Debounce" rapid inputs into a single action record.
+*   **User Story 2.2: As a developer, I want the recorder to capture the "Snapshot" of the surrounding DOM/Tree.**
+    *   **Issue (Task):** Develop the Contextual Snapshotting Module.
+        *   *Subtask:* Capture sibling and parent elements to provide structural context.
+        *   *Subtask:* Store platform-specific metadata (e.g., accessibility tree for Windows, DOM for Web).
 
 ---
 
-### **Epic 3: Resilient Self-Healing Playback Engine**
-**Description:** The "Brain" of the system. If a selector fails (e.g., an ID changed), the engine uses fuzzy logic and heuristics to find the most likely candidate.
+### **Epic 3: Resilient Playback Engine**
+*Goal: Ensure that recorded scripts execute successfully even if the UI undergoes minor updates.*
 
-#### **Epic Architecture (Decision Flow)**
-```mermaid
-flowchart TD
-    Start[Execute Step] --> Search[Find by Primary ID]
-    Search --> Found{Found?}
-    Found -- Yes --> Exec[Perform Action]
-    Found -- No --> Healing[Trigger Self-Healing]
-    Healing --> Heuristics[Scan Multi-Heuristics]
-    Heuristics --> Scoring[Calculate Confidence Scores]
-    Scoring --> Threshold{Score > 0.8?}
-    Threshold -- Yes --> Exec
-    Threshold -- No --> Fail[Throw ElementNotFound]
-```
-
-*   **User Story 3.1:** As an automation engine, I want to use a weighted scoring system to identify moved elements.
-    *   **User Story Diagram (Scoring Logic):**
-    ```mermaid
-    graph TD
-        A[Candidate Element] --> B[Text Match: 40%]
-        A --> C[Location Match: 20%]
-        A --> D[Role/Type Match: 40%]
-        B & C & D --> E{Sum Score}
-        E -->|Total > 0.8| F[Target Confirmed]
-    ```
-    *   **Issue 3.1.1: Weighted Matching Algorithm**
-        *   *Subtasks:* Implement Levenshtein distance for text comparison; Implement proximity-based coordinate checking.
-    *   **Issue 3.1.2: Smart-Wait/Polling Service**
-        *   *Subtasks:* Build async retry loop; Implement "DOM-Settled" detection (wait for animations to stop).
+*   **User Story 3.1: As an automation engine, I need to "Wait-for-Element" intelligently before failing.**
+    *   **Issue (Task):** Implement Smart-Wait and Polling logic.
+        *   *Subtask:* Build an async polling mechanism (configurable timeouts).
+        *   *Subtask:* Create "State Discovery" logic to detect if the page is still loading.
+*   **User Story 3.2: As a user, I want the system to "Self-Heal" if an element's selector has changed.**
+    *   **Issue (Task):** Implement the Self-Healing Playback Algorithm.
+        *   *Subtask:* If primary selector fails, iterate through alternative heuristics (from Epic 1).
+        *   *Subtask:* Log "Healed" selectors and suggest updates to the original recording.
 
 ---
 
-### **Epic 4: Multi-Platform Element Adapters**
-**Description:** Provides the translation layer between specific UI frameworks (Web, Windows, Electron) and the Universal Element Object.
+### **Epic 4: Platform Adapters (Universal Handling)**
+*Goal: Bridge the gap between the SDK and specific environments (Web, Electron, Native).*
 
-#### **Epic Architecture (Bridge Pattern)**
-```mermaid
-graph TD
-    Core[SDK Playback Core] --> Adapter[Universal Adapter Interface]
-    Adapter --> Web[Web DOM Adapter]
-    Adapter --> Win[Windows UIAutomation Adapter]
-    Adapter --> Mobile[Appium/Mobile Adapter]
-```
-
-*   **User Story 4.1:** As a developer, I want to record on a Web Browser and play back on an Electron desktop app.
-    *   **User Story Diagram (Translation Flow):**
-    ```mermaid
-    graph LR
-        DOM[Web DOM Node] --> WebAdap[Web Adapter]
-        WebAdap --> UEO[Universal Object]
-        UEO --> WinAdap[Windows Adapter]
-        WinAdap --> UIAuto[UIAutomation Element]
-    ```
-    *   **Issue 4.1.1: Web DOM to UEO Mapper**
-        *   *Subtasks:* Handle Shadow-DOM traversal; Map ARIA roles to Universal Roles.
-    *   **Issue 4.1.2: Windows Accessibility Bridge**
-        *   *Subtasks:* Integrate with Microsoft UIAutomation libraries; Map "AutomationID" to "PrimaryID".
+*   **User Story 4.1: As a developer, I want to record/playback actions on Web Applications.**
+    *   **Issue (Task):** Build the Web-Element Adapter.
+        *   *Subtask:* Map DOM properties to the Universal Element Schema.
+        *   *Subtask:* Handle Shadow DOM and iFrame penetration logic.
+*   **User Story 4.2: As a developer, I want to record/playback actions on Desktop (Electron/Native) Applications.**
+    *   **Issue (Task):** Build the Desktop/Accessibility Adapter.
+        *   *Subtask:* Integrate with OS-level Accessibility APIs (UIAutomation for Windows).
+        *   *Subtask:* Map Accessibility Tree nodes to the Universal Schema.
 
 ---
 
-### **Epic 5: Management & Optimization Tooling**
-**Description:** Visibility into the "Self-Healing" process. Allows users to see what was healed and "promote" the new selectors to the main script.
+### **Epic 5: SDK Tooling & Management**
+*Goal: Provide developers with the tools to manage, edit, and debug recordings.*
 
-#### **Epic Architecture (Data Feedback Loop)**
-```mermaid
-sequenceDiagram
-    participant E as Engine
-    participant L as Healing Log
-    participant D as Dashboard
-    participant P as Script Project
-    E->>L: Log "Healed Element X using Text Match"
-    L->>D: Display "Healing Suggestion"
-    D->>P: User approves: Update original script
-```
+*   **User Story 5.1: As a developer, I want a CLI tool to validate and export recordings.**
+    *   **Issue (Task):** Develop the SDK CLI.
+        *   *Subtask:* Implement `record-export` command.
+        *   *Subtask:* Implement `schema-validate` command.
+*   **User Story 5.2: As a developer, I want to see a visual overlay during playback for debugging.**
+    *   **Issue (Task):** Build the Debugger Overlay.
+        *   *Subtask:* Create a "Highlight" component that draws a box around the identified element.
+        *   *Subtask:* Implement a "Playback Logs" console to show which heuristic was used.
 
-*   **User Story 5.1:** As a developer, I want a visual overlay to see which element the SDK is currently targeting during playback.
-    *   **Issue 5.1.1: Debugger Overlay Implementation**
-        *   *Subtasks:* Create a Canvas-based "Highlight" box; Display "Confidence Score" tooltip next to elements.
-    *   **Issue 5.1.2: Healing Report CLI**
-        *   *Subtasks:* Export a diff of "Original Selector vs. Healed Selector"; Implement auto-update command for script files.
+---
+
+### **Recommended Implementation Timeline**
+
+| Phase | Focus | Duration |
+| :--- | :--- | :--- |
+| **Phase 1** | Epic 1 (Schema) & Epic 4 (Web Adapter) | Weeks 1-3 |
+| **Phase 2** | Epic 2 (Recorder) & Epic 3 (Basic Playback) | Weeks 4-7 |
+| **Phase 3** | Epic 3 (Self-Healing) & Epic 4 (Desktop Adapter) | Weeks 8-11 |
+| **Phase 4** | Epic 5 (CLI & Debugger) | Weeks 12-14 |
+| **Phase 5** | End-to-End Testing & Documentation | Weeks 15-16 |
+
+---
+
+### **Technical Success Metrics (KPIs)**
+1.  **Element Recovery Rate:** % of elements found via heuristics when the primary ID changes (Target: >90%).
+2.  **Cross-Platform Parity:** Ensure >95% of the same JSON schema is used for both Web and Desktop recordings.
+3.  **Playback Latency:** The overhead of the "Smart-Wait" logic should not exceed 200ms per action.
