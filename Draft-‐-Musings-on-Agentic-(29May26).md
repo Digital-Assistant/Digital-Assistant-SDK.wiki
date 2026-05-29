@@ -1,0 +1,29 @@
+This is a short primer for Agentic evangelists in companies, senior managers and possibly entrepreneurs. This has some musings helping you plan agentic systems in your organisation. This is applicable across departments i.e. HR, mkting/sales, ops, admin etc.
+
+# "Agentic" is not complicated
+We can liken genAI to the Internal Combustion Engine. Power produced by ICE is harnessed to do work. Just like power from ICE is harnessed by connecting rods, crankshaft, camshafts etc. to create motion, genAI needs similar harnesses which are currently being called "agentic-applications". Just like we have different kinds of ICE for different purposes - automobile, generator, chainsaw, trucks, ships....we will have different models for a plethora of applications. Similarly, we will have a wide variety of harnesses for different needs - Research, coding, reasoning, communications etc.
+
+# Models have largely become a commodity
+Frontier genAi models are already more powerful than what we can currently utilise fully. With the correct harness, even models half the size of frontier models are overkill for 90% of today's business/commerce applications. Restrictions on hardware in China drove multiple Advances (like Multi-token prediction, Multi-Head Latent Attention) which reduce model usage costs. Chinese models are already cheaper by a factor of 10-50 compared to frontier models from Claude, OpenAi, Gemini etc. And, most of these high performance Chinese models are open sourced. These technical advances will eventually produce VERY capable open source models where even a 30B-100B params (or lesser) models will be good enough for most business applications with the right harnessing (agentic architecture). This will mean that Businesses can expect to run very capable models on-prem (or private data centers) without having to depend on 3rd party providers or data centers this means that the effective token-cost craters to near zero (only electricity and infra cost). 
+While there is some concern about bias in Chinese models, I am sure that we will see open-source/open-weight models from Europe. Global entrepreneurs will create models which will build on these open-source models and re-build equivalent models from the ground up to remove all bias.
+
+# genAI cos. are trying to create agentic-applications to create the 'sticky' factor.
+To encourage stickiness, the industry pioneers have provided their own harnesses/agentic-applications - Claude code, Antigravity, NotebookLLM, Claude design, Claude co-worketc. 
+But Open Source is not far behind - There are fairly sophisticated Open source apps rivalling the likes of Claude Code, NotebookLLM etc. 
+Open source will win in wider adoption very quickly simply because:
+a. most open source is born out of real use cases which will resonate with individual users
+b. enterprise will adopt these open source tools whole-sale for the same reason that they adopted open source earlier - independence. Most importantly Open source does not place restrictions on using any model that you want.
+c. Writing and maintaining open source software is now much cheaper with genAI i.e. open source applications will evolve as fast as proprietary applications (if not faster).
+
+# Cambrian explosion of Agentic applications
+Agentic harnesses will have to evolve quite significantly before we start getting close to the limits of the current frontier models (which are continuously evolving too). There will be a Cambrian explosion of agentic applications. This will create a huge opportunity for agentic consulting and implementation for engineers who know both the business domain and creating agentic harnesses.
+
+# Model evolution will eventually taper but thats OK.
+Core genAI model gains will eventually taper off but it will not matter too much. They will continue their niche and will be replaced by the 'world models' pioneered by Yann Le Cun. The early 'world models' could be regular genAi with powerful and real time tool building and tool calling capabilities.
+
+# Major Challenges are entirely human
+- **Cognitive fatigue**: genAi will produce output faster than humans can analyse and verify. This will invariably cause teams to ship systems which they do not fully understand. It is impossible to quantify the risk and we will shift to "ship now, analyse when it breaks" model. This will be a massive problem.
+While there will be attempts to try and contain these problems, we will need formal studies to understand the magnitude of the problem. Nistapp attempted a solution in our agentic-tdd framework where we are using specification and TDD approach to verify code instead of doing a code review. Ironically, we have had to force the developers and Engineers to slow down and take time time fine-tuning requirements and the tests. We should enforce very prescriptive harnesses to ensure genAI stays on the straight and narrow. But verification will remain a challenge and an opportunity. We will converge to maker-checker patterns and might even move to maker harness and checker harness.
+- **Need to enforce standards**: Vibe coding is an abomination propagated to create demand for tokens. For real world applications we need the harnesses to enforce standards. Whether it be coding, building electrical plans, civil-architecture etc, we need to have multi-pass harnesses to enforce compliance with codes and best practices. We cannot vibe code structural integrity of a bridge.
+- **Security and Reliability**: No surprise here. Reliability can be engineered to an extent. Security is going to be a challenge until new protocols are developed. HITL is going to be critical for a while. 
+ 
